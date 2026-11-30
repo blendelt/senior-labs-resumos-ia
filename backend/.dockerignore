@@ -1,0 +1,6 @@
+# só o pom.xml e o src/ entram no build da imagem
+target/
+.idea/
+*.iml
+*.log
+.mvn/wrapper/maven-wrapper.jar

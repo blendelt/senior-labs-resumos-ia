@@ -1,0 +1,17 @@
+# segredos
+.env
+
+# backend
+backend/target/
+*.class
+*.log
+
+# frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# IDEs / SO
+.idea/
+*.iml
+.DS_Store

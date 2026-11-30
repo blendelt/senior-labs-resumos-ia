@@ -1,0 +1,196 @@
+<nav aria-label="Trilha de navegação" class="trilha">
+  <a routerLink="/disciplinas">Disciplinas</a> <span aria-hidden="true">›</span>
+  @if (aula(); as a) {
+    <a [routerLink]="['/disciplinas', a.disciplinaId]">{{ a.disciplinaNome }}</a> <span aria-hidden="true">›</span>
+    <span aria-current="page">{{ a.titulo }}</span>
+  }
+</nav>
+
+@if (carregando()) {
+  <p role="status">Carregando…</p>
+} @else if (erroCarregamento()) {
+  <h1>Não foi possível carregar a aula</h1>
+  <p><a routerLink="/disciplinas">Voltar para disciplinas</a></p>
+} @else if (!editando() && resumo(); as r) {
+  <!-- ===== Visualização ===== -->
+  <article class="cartao" aria-labelledby="titulo-resumo">
+    <header class="cabecalho-resumo">
+      <div>
+        <p class="texto-suave">Resumo da aula “{{ aula()?.titulo }}”</p>
+        <h1 id="titulo-resumo">{{ r.titulo }}</h1>
+        <p class="texto-suave">
+          {{ rotuloOrigem[r.origem] }} · atualizado em {{ r.atualizadoEm | date: 'dd/MM/yyyy HH:mm' }} ·
+          {{ r.tamanho | number }} caracteres
+        </p>
+      </div>
+      <div class="acoes">
+        <button type="button" class="botao botao--primario" (click)="iniciarEdicao()">Editar</button>
+        <button type="button" class="botao botao--perigo" (click)="excluirResumo()">Excluir</button>
+      </div>
+    </header>
+    @if (r.tags.length) {
+      <ul class="tags" aria-label="Tags">
+        @for (t of r.tags; track t) {
+          <li class="tag">{{ t }}</li>
+        }
+      </ul>
+    }
+    <app-markdown class="conteudo-resumo" [conteudo]="r.conteudo" />
+  </article>
+} @else {
+  <!-- ===== Edição ===== -->
+  <h1>{{ resumo() ? 'Editar resumo' : 'Novo resumo' }} <small class="texto-suave">— {{ aula()?.titulo }}</small></h1>
+
+  <div class="layout-editor">
+    <!-- Assistente de IA -->
+    <section class="cartao assistente" aria-labelledby="titulo-assistente" [attr.aria-busy]="ocupado()">
+      <h2 id="titulo-assistente">✨ Assistente de IA</h2>
+      <div class="segmentado" role="group" aria-label="Como gerar o resumo">
+        <button type="button" [attr.aria-pressed]="modo() === 'arquivo'" (click)="modo.set('arquivo')">A partir de arquivo</button>
+        <button type="button" [attr.aria-pressed]="modo() === 'tema'" (click)="modo.set('tema')">A partir de um tema</button>
+      </div>
+
+      @if (modo() === 'arquivo') {
+        <div class="campo">
+          <label for="arquivo">Arquivo da aula (PDF, DOCX ou TXT, até 20 MB)</label>
+          <input
+            id="arquivo"
+            type="file"
+            [accept]="extensoesAceitas"
+            (change)="aoSelecionarArquivo($event)"
+            [disabled]="ocupado()"
+            aria-describedby="arquivo-erro"
+          />
+          @if (erroArquivo()) {
+            <small id="arquivo-erro" class="erro-campo" role="alert">{{ erroArquivo() }}</small>
+          }
+        </div>
+
+        @if (extraindo()) {
+          <p role="status" class="carregando">Extraindo texto do arquivo…</p>
+        }
+
+        @if (extracao(); as ext) {
+          <div class="previa">
+            <h3>Pré-visualização do texto extraído</h3>
+            <p class="texto-suave">
+              {{ ext.nomeArquivo }} ({{ ext.tipo }}) · {{ ext.palavras | number }} palavras ·
+              {{ ext.caracteres | number }} caracteres
+              @if (ext.truncado) {
+                · <strong>texto truncado no limite máximo</strong>
+              }
+            </p>
+            <label for="previa-texto" class="visualmente-oculto">Texto extraído</label>
+            <textarea id="previa-texto" class="previa__texto" readonly rows="10" [value]="ext.texto"></textarea>
+            <div class="acoes">
+              <button type="button" class="botao botao--primario" (click)="resumirTextoExtraido()" [disabled]="ocupado()">
+                Resumir com IA
+              </button>
+              <button type="button" class="botao" (click)="usarTextoSemResumir()" [disabled]="ocupado()">
+                Usar texto sem resumir
+              </button>
+            </div>
+          </div>
+        }
+      } @else {
+        <form class="campo" (submit)="$event.preventDefault(); gerarPorTema()">
+          <label for="tema">Tema do resumo</label>
+          <input
+            id="tema"
+            name="tema"
+            type="text"
+            maxlength="300"
+            placeholder="Ex.: Função afim e seu gráfico"
+            [value]="tema()"
+            (input)="tema.set($any($event.target).value)"
+            [disabled]="ocupado()"
+          />
+          <div class="acoes">
+            <button type="submit" class="botao botao--primario" [disabled]="ocupado()">Gerar resumo</button>
+          </div>
+        </form>
+      }
+
+      @if (gerando()) {
+        <p role="status" class="carregando">Gerando resumo com IA… textos grandes podem levar alguns segundos.</p>
+      }
+      @if (ultimaGeracao(); as g) {
+        <p class="texto-suave" role="status">
+          Gerado em {{ g.duracaoMs / 1000 | number: '1.1-1' }}s · {{ g.chamadasIa }} chamada(s) à IA
+          @if (g.blocosProcessados > 1) {
+            · texto dividido em {{ g.blocosProcessados }} partes
+          }
+          @if (g.textoTruncado) {
+            · <strong>apenas o início do texto foi considerado</strong>
+          }
+        </p>
+      }
+    </section>
+
+    <!-- Editor -->
+    <section class="cartao" aria-labelledby="titulo-editor">
+      <h2 id="titulo-editor">Resumo</h2>
+      <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+        <div class="campo">
+          <label for="resumo-titulo">Título <span aria-hidden="true">*</span></label>
+          <input
+            id="resumo-titulo"
+            formControlName="titulo"
+            maxlength="200"
+            required
+            [attr.aria-invalid]="campoInvalido('titulo')"
+            aria-describedby="resumo-titulo-erro"
+          />
+          @if (campoInvalido('titulo')) {
+            <small id="resumo-titulo-erro" class="erro-campo">Informe o título.</small>
+          }
+        </div>
+        <div class="campo">
+          <div class="rotulo-com-acoes">
+            <label for="resumo-conteudo">Conteúdo <span aria-hidden="true">*</span></label>
+            <div class="segmentado segmentado--compacto" role="group" aria-label="Modo do conteúdo">
+              <button type="button" [attr.aria-pressed]="!preVisualizando()" (click)="preVisualizando.set(false)">
+                Escrever
+              </button>
+              <button type="button" [attr.aria-pressed]="preVisualizando()" (click)="preVisualizando.set(true)">
+                Pré-visualizar
+              </button>
+            </div>
+          </div>
+          @if (preVisualizando()) {
+            <div class="previa-markdown" aria-label="Pré-visualização do resumo" role="region">
+              @if (form.controls.conteudo.value.trim()) {
+                <app-markdown [conteudo]="form.controls.conteudo.value" />
+              } @else {
+                <p class="texto-suave">Nada para pré-visualizar ainda.</p>
+              }
+            </div>
+          }
+          <textarea
+            id="resumo-conteudo"
+            formControlName="conteudo"
+            rows="16"
+            required
+            [hidden]="preVisualizando()"
+            [attr.aria-invalid]="campoInvalido('conteudo')"
+            aria-describedby="resumo-conteudo-erro"
+            placeholder="Escreva o resumo ou use o assistente de IA ao lado. Aceita Markdown (## título, - item, **negrito**)."
+          ></textarea>
+          @if (campoInvalido('conteudo')) {
+            <small id="resumo-conteudo-erro" class="erro-campo">Escreva o conteúdo do resumo.</small>
+          }
+        </div>
+        <app-tag-input idCampo="resumo-tags" [(tags)]="tags" [sugestoes]="tagsSugeridas()" />
+        <p class="texto-suave">Origem: {{ rotuloOrigem[origem()] }}</p>
+        <div class="acoes">
+          <button type="submit" class="botao botao--primario" [disabled]="ocupado()">
+            {{ salvando() ? 'Salvando…' : 'Salvar resumo' }}
+          </button>
+          @if (resumo()) {
+            <button type="button" class="botao" (click)="cancelarEdicao()">Cancelar</button>
+          }
+        </div>
+      </form>
+    </section>
+  </div>
+}

@@ -1,0 +1,8 @@
+# node_modules é instalado dentro da imagem (npm ci); o do host pode ter binários de outro sistema operacional
+node_modules/
+dist/
+.angular/
+coverage/
+.vscode/
+.idea/
+*.log

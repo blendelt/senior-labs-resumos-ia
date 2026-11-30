@@ -1,0 +1,13 @@
+# Texto sempre com LF no repositório (Dockerfiles e scripts rodam em Linux)
+* text=auto eol=lf
+
+# Binários: nunca converter
+*.pdf  binary
+*.docx binary
+*.png  binary
+*.jpg  binary
+*.ico  binary
+*.jar  binary
+
+# Arquivos de teste da extração: guardados byte a byte (o TXT tem quebras de linha mistas de propósito)
+backend/src/test/resources/arquivos/** -text

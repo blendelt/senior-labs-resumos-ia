@@ -1,0 +1,131 @@
+<h1>Buscar resumos</h1>
+
+<section class="cartao" aria-labelledby="titulo-filtros">
+  <h2 id="titulo-filtros" class="visualmente-oculto">Filtros</h2>
+  <form role="search" (submit)="$event.preventDefault()">
+    <div class="campo">
+      <label for="busca-texto">Buscar no título e no conteúdo</label>
+      <input
+        id="busca-texto"
+        type="search"
+        [value]="texto()"
+        (input)="aoDigitar($any($event.target).value)"
+        placeholder='Ex.: função afim, "queda da bastilha", fotossíntese -luz'
+        aria-describedby="busca-ajuda"
+      />
+      <small id="busca-ajuda" class="ajuda">
+        Não diferencia acentos. Use aspas para frase exata e “-” para excluir uma palavra.
+      </small>
+    </div>
+
+    <div class="campos campos--4">
+      <div class="campo">
+        <label for="busca-disciplina">Disciplina</label>
+        <select id="busca-disciplina" (change)="aoMudarDisciplina($any($event.target).value)">
+          <option value="" [selected]="disciplinaId() === null">Todas</option>
+          @for (d of disciplinas(); track d.id) {
+            <option [value]="d.id" [selected]="disciplinaId() === d.id">{{ d.nome }}</option>
+          }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="busca-aula">Aula</label>
+        <select id="busca-aula" (change)="aoMudarAula($any($event.target).value)" [disabled]="disciplinaId() === null">
+          <option value="" [selected]="aulaId() === null">Todas</option>
+          @for (a of aulas(); track a.id) {
+            <option [value]="a.id" [selected]="aulaId() === a.id">{{ a.titulo }}</option>
+          }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="busca-ordenacao">Ordenar por</label>
+        <select id="busca-ordenacao" (change)="aoMudarOrdenacao($any($event.target).value)">
+          <option value="RELEVANCIA" [selected]="ordenacao() === 'RELEVANCIA'">Relevância</option>
+          <option value="DATA" [selected]="ordenacao() === 'DATA'">Data de atualização</option>
+          <option value="TAMANHO" [selected]="ordenacao() === 'TAMANHO'">Tamanho</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="busca-direcao">Direção</label>
+        <select id="busca-direcao" (change)="aoMudarDirecao($any($event.target).value)">
+          <option value="DESC" [selected]="direcao() === 'DESC'">Decrescente</option>
+          <option value="ASC" [selected]="direcao() === 'ASC'">Crescente</option>
+        </select>
+      </div>
+    </div>
+
+    @if (tagsDisponiveis().length) {
+      <fieldset class="filtro-tags">
+        <legend>Tags <small class="texto-suave">(resumos com todas as selecionadas)</small></legend>
+        @for (tag of tagsDisponiveis(); track tag) {
+          <button
+            type="button"
+            class="botao botao--chip"
+            [attr.aria-pressed]="tagsSelecionadas().includes(tag)"
+            (click)="alternarTag(tag)"
+          >
+            {{ tag }}
+          </button>
+        }
+      </fieldset>
+    }
+    <div class="acoes">
+      <button type="button" class="botao" (click)="limparFiltros()">Limpar filtros</button>
+    </div>
+  </form>
+</section>
+
+<section aria-labelledby="titulo-resultados" [attr.aria-busy]="buscando()">
+  <h2 id="titulo-resultados">Resultados</h2>
+  <p role="status" class="texto-suave">
+    @if (buscando()) {
+      Buscando…
+    } @else if (resultado(); as r) {
+      {{ r.total }} resumo(s) encontrado(s)
+    }
+  </p>
+
+  @if (resultado(); as r) {
+    @if (r.itens.length) {
+      <ul class="lista">
+        @for (item of r.itens; track item.id) {
+          <li class="cartao cartao--item">
+            <p class="texto-suave">{{ item.disciplinaNome }} › {{ item.aulaTitulo }}</p>
+            <h3><a [routerLink]="['/aulas', item.aulaId, 'resumo']">{{ item.titulo }}</a></h3>
+            <p class="trecho">{{ textoPlano(item.trecho) }}@if (item.tamanho > item.trecho.length) {…}</p>
+            @if (item.tags.length) {
+              <ul class="tags" aria-label="Tags">
+                @for (t of item.tags; track t) {
+                  <li class="tag">{{ t }}</li>
+                }
+              </ul>
+            }
+            <p class="texto-suave">
+              {{ rotuloOrigem[item.origem] }} · {{ item.atualizadoEm | date: 'dd/MM/yyyy' }} ·
+              {{ item.tamanho | number }} caracteres
+            </p>
+          </li>
+        }
+      </ul>
+
+      @if (totalPaginas() > 1) {
+        <nav class="paginacao" aria-label="Paginação dos resultados">
+          <button type="button" class="botao" (click)="irParaPagina(pagina() - 1)" [disabled]="pagina() === 0">
+            Anterior
+          </button>
+          <span>Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
+          <button
+            type="button"
+            class="botao"
+            (click)="irParaPagina(pagina() + 1)"
+            [disabled]="pagina() + 1 >= totalPaginas()"
+          >
+            Próxima
+          </button>
+        </nav>
+      }
+    } @else if (!buscando()) {
+      <p class="vazio">Nenhum resumo encontrado com esses filtros.</p>
+    }
+  }
+</section>

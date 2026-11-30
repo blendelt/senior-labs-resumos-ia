@@ -1,0 +1,73 @@
+server:
+  port: ${SERVER_PORT:8080}
+  # atrás do nginx: usa o IP real do cliente (X-Forwarded-For de proxies da rede interna) no rate limit
+  forward-headers-strategy: native
+  error:
+    include-message: always
+
+spring:
+  application:
+    name: resumos-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/resumos}
+    username: ${DB_USER:resumos}
+    password: ${DB_PASSWORD:resumos}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: ${UPLOAD_MAX_FILE_SIZE:20MB}
+      max-request-size: ${UPLOAD_MAX_FILE_SIZE:20MB}
+  mvc:
+    problemdetails:
+      enabled: true
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  extracao:
+    max-caracteres: ${EXTRACAO_MAX_CARACTERES:600000}
+  ia:
+    rate-limit:
+      requisicoes-por-minuto: ${IA_RATE_LIMIT_POR_MINUTO:10}
+
+content-generator:
+  auth-url: ${CONTENT_GENERATOR_AUTH_URL:https://platform-homologx.senior.com.br/t/senior.com.br/bridge/1.0/anonymous/rest/platform/authentication/actions/loginWithKey}
+  completions-url: ${CONTENT_GENERATOR_COMPLETIONS_URL:https://platform-homologx.senior.com.br/t/senior-x/platform/iassist/api/latest/completions}
+  access-key: ${CONTENT_GENERATOR_ACCESS_KEY:}
+  secret: ${CONTENT_GENERATOR_SECRET:}
+  tenant-name: ${CONTENT_GENERATOR_TENANT:}
+  provider: ${CONTENT_GENERATOR_PROVIDER:AZURE_OPEN_AI}
+  # enviado como pede a documentação, mas nos testes o gateway da Senior ignorou este parâmetro
+  model: ${CONTENT_GENERATOR_MODEL:gpt-3.5-turbo}
+  temperature: ${CONTENT_GENERATOR_TEMPERATURE:0.4}
+  max-tokens-resumo: ${CONTENT_GENERATOR_MAX_TOKENS:4000}
+  max-tokens-parcial: ${CONTENT_GENERATOR_MAX_TOKENS_PARCIAL:2500}
+  connect-timeout: 5s
+  read-timeout: ${CONTENT_GENERATOR_READ_TIMEOUT:90s}
+  # o modelo do gateway aceitou ~28 mil tokens de entrada (~90 mil caracteres) em uma chamada: textos de
+  # até ~30 páginas viram uma única chamada; 7 blocos cobrem o limite de 600 mil caracteres da extração
+  max-caracteres-por-bloco: ${CONTENT_GENERATOR_MAX_CARACTERES_POR_BLOCO:90000}
+  max-blocos: ${CONTENT_GENERATOR_MAX_BLOCOS:7}
+  paralelismo: ${CONTENT_GENERATOR_PARALELISMO:6}
+  tentativas: ${CONTENT_GENERATOR_TENTATIVAS:3}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
