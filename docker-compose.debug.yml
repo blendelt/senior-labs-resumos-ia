@@ -1,0 +1,14 @@
+# Modo debug do backend: soma-se ao docker-compose.yml e abre a porta 5005 para o IntelliJ se conectar
+# (Run > Edit Configurations > + > Remote JVM Debug, host localhost, porta 5005).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.debug.yml up -d --build
+#
+# Para voltar ao normal: docker compose up -d
+services:
+  backend:
+    environment:
+      # a JVM lê esta variável sozinha; suspend=n sobe a aplicação sem esperar o debugger
+      JAVA_TOOL_OPTIONS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+    ports:
+      # só na máquina local: a porta de debug permite executar código na JVM
+      - "127.0.0.1:5005:5005"
