@@ -1,13 +1,8 @@
 package com.seniorlabs.resumos.ia;
 
 /**
- * Centraliza os prompts enviados ao Content Generator. Todos pedem resposta em pt-BR.
- *
- * <p>O resumo final é organizado em seções que seguem a ordem do material (e não uma lista solta de
- * conceitos), com texto corrido ligando as ideias. A linha "TAGS:" vem PRIMEIRO: se a resposta for cortada
- * pelo limite de tokens, as palavras-chave não se perdem.
- * Em textos longos, as etapas intermediárias produzem "anotações" com títulos de assunto ({@code ###}),
- * o que preserva a estrutura do material até a consolidação.
+ * Prompts enviados ao Content Generator, todos em pt-BR. A linha "TAGS:" vem primeiro: se a resposta for
+ * cortada pelo limite de tokens, as palavras-chave não se perdem.
  */
 public final class PromptFactory {
 
@@ -23,7 +18,6 @@ public final class PromptFactory {
     private static final int PALAVRAS_POR_TEMA = 600;
     private static final int PALAVRAS_POR_SECAO = 130;
     private static final int SECOES_MAXIMAS = 6;
-    /** Limites das anotações intermediárias (textos longos): assuntos e tópicos de uma linha por assunto. */
     private static final int ASSUNTOS_MAXIMOS = 6;
     private static final int TOPICOS_POR_ASSUNTO = 5;
 
@@ -57,7 +51,6 @@ public final class PromptFactory {
     private PromptFactory() {
     }
 
-    /** Resumo direto, quando o texto inteiro cabe em uma chamada. */
     public static String resumirTexto(String texto, String contexto, int palavrasOriginais) {
         return """
                 Você é um professor que prepara resumos de estudo. Crie um resumo de aula claro, bem organizado \
@@ -71,11 +64,7 @@ public final class PromptFactory {
                 formato(palavrasAlvo(palavrasOriginais)), texto);
     }
 
-    /**
-     * Etapa "map" de textos longos: transforma um trecho em anotações estruturadas por assunto.
-     *
-     * @param finalAnterior últimas frases do trecho anterior, enviadas só para dar continuidade (pode ser vazio)
-     */
+    /** Etapa "map": anotações por assunto de um trecho. {@code finalAnterior} só dá continuidade. */
     public static String resumirTrecho(String trecho, int parte, int totalPartes, String contexto,
                                        String finalAnterior, int palavrasDoTrecho) {
         String continuidade = finalAnterior == null || finalAnterior.isBlank() ? "" : """
@@ -102,10 +91,7 @@ public final class PromptFactory {
                 SEM_CONTEUDO, RUIDO, PROTECAO, continuidade, trecho);
     }
 
-    /**
-     * Etapa intermediária: quando as anotações de todas as partes ainda não cabem em uma chamada,
-     * grupos de anotações consecutivas são condensados mantendo os títulos de assunto e a ordem.
-     */
+    /** Condensa um grupo de anotações consecutivas que ainda não cabe em uma chamada. */
     public static String condensarAnotacoes(String anotacoes, int grupo, int totalGrupos, String contexto) {
         return """
                 Você é um assistente de estudos. Abaixo estão anotações, em ordem, de partes consecutivas de um \
@@ -154,10 +140,8 @@ public final class PromptFactory {
     }
 
     /**
-     * Tamanho alvo do resumo, proporcional ao material: ~1/8 das palavras originais,
-     * limitado entre {@value #PALAVRAS_MINIMAS} e {@value #PALAVRAS_MAXIMAS} palavras. Nos testes com o
-     * gateway da Senior o modelo escreveu bem mais que o pedido em textos longos, por isso o alvo é contido:
-     * o tamanho da resposta é o que mais pesa no tempo de geração.
+     * ~1/8 das palavras originais, entre {@value #PALAVRAS_MINIMAS} e {@value #PALAVRAS_MAXIMAS}. Alvo
+     * contido de propósito: o tamanho da resposta é o que mais pesa no tempo de geração.
      */
     static int palavrasAlvo(int palavrasOriginais) {
         int alvo = palavrasOriginais / 8;

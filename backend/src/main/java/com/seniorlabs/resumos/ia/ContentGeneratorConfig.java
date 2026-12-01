@@ -12,7 +12,6 @@ import java.time.Duration;
 @Configuration
 public class ContentGeneratorConfig {
 
-    /** RestClient dedicado à integração, sempre com timeouts de conexão e de leitura. */
     @Bean
     public RestClient contentGeneratorRestClient(RestClient.Builder builder, ContentGeneratorProperties props) {
         return builder.requestFactory(criarRequestFactory(props.connectTimeout(), props.readTimeout())).build();

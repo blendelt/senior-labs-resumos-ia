@@ -18,9 +18,8 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Busca full-text de resumos usando os recursos nativos do PostgreSQL (tsvector + índice GIN),
- * sem precisar de um motor de busca externo. SQL dinâmico montado só com trechos fixos:
- * todo valor vindo do usuário entra como parâmetro nomeado (sem risco de SQL injection).
+ * Busca full-text com o próprio PostgreSQL (tsvector + índice GIN). O SQL só tem trechos fixos: todo valor
+ * do usuário entra como parâmetro nomeado.
  */
 @Repository
 public class ResumoBuscaRepository {

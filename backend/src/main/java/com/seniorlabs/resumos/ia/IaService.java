@@ -20,19 +20,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 /**
- * Orquestra a geração de resumos com o Content Generator.
- *
- * <p>Textos que cabem em uma chamada são resumidos diretamente. Textos longos (ex.: PDFs de 100 páginas)
- * passam por map-reduce:
- * <ol>
- *   <li><b>map</b>: cada bloco vira "anotações" por assunto, em paralelo. Cada chamada recebe o contexto da
- *   aula e o final do bloco anterior, para não perder o fio de um raciocínio cortado entre blocos;</li>
- *   <li><b>condensação</b> (só se necessário): grupos de anotações consecutivas são unidos, sem quebrar
- *   nenhuma anotação ao meio e preservando a ordem, até tudo caber em uma chamada;</li>
- *   <li><b>reduce</b>: as anotações viram o resumo final, organizado em seções.</li>
- * </ol>
- * Nenhuma parte do material é descartada silenciosamente: o único corte é o limite de blocos,
- * sinalizado em {@code textoTruncado}.
+ * Gera resumos com o Content Generator. Texto que cabe em uma chamada vai direto; texto longo passa por
+ * map-reduce (blocos em paralelo, condensação se preciso, resumo final). O único corte é o limite de
+ * blocos, sinalizado em {@code textoTruncado}.
  */
 @Service
 public class IaService {
@@ -106,10 +96,6 @@ public class IaService {
         return relevantes.isEmpty() ? anotacoes : relevantes;
     }
 
-    /**
-     * Une grupos de anotações consecutivas até o conjunto caber em uma chamada. Os grupos respeitam
-     * os limites de cada anotação (nenhuma é cortada ao meio) e a ordem do material.
-     */
     private String condensar(List<String> anotacoes, String contexto, Acumulador acc) {
         List<String> atuais = anotacoes;
         int limite = props.maxCaracteresPorBloco();
@@ -124,10 +110,11 @@ public class IaService {
             }
             List<String> prompts = new ArrayList<>(grupos.size());
             List<Integer> indicesUnitarios = new ArrayList<>();
+
             for (int i = 0; i < grupos.size(); i++) {
                 List<String> grupo = grupos.get(i);
                 if (grupo.size() == 1) {
-                    indicesUnitarios.add(i); // nada a unir: segue como está, sem gastar uma chamada
+                    indicesUnitarios.add(i);
                 } else {
                     prompts.add(PromptFactory.condensarAnotacoes(String.join(SEPARADOR_PARTES, grupo),
                             i + 1, grupos.size(), contexto));
@@ -163,7 +150,6 @@ public class IaService {
         return String.join(SEPARADOR_PARTES, rotuladas);
     }
 
-    /** Agrupa itens consecutivos cujo tamanho somado (com separadores) não passa do limite. */
     static List<List<String>> agrupar(List<String> itens, int limite) {
         List<List<String>> grupos = new ArrayList<>();
         List<String> atual = new ArrayList<>();
@@ -243,7 +229,6 @@ public class IaService {
                 acc.promptTokens, acc.replyTokens, truncado, duracao);
     }
 
-    /** Monta "Disciplina: X | Aula: Y" para orientar o modelo, quando a aula é informada. */
     private String contexto(Long aulaId) {
         if (aulaId == null) {
             return null;

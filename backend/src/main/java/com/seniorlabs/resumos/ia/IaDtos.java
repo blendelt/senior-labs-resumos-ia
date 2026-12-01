@@ -28,10 +28,7 @@ public final class IaDtos {
             Long aulaId) {
     }
 
-    /**
-     * Resumo gerado pela IA. Não é salvo automaticamente: o usuário revisa/edita e salva pelo
-     * endpoint de resumos da aula, informando a origem retornada aqui.
-     */
+    /** Resumo gerado pela IA. Não é salvo: o usuário revisa e salva pelo endpoint de resumos da aula. */
     public record ResumoGeradoResponse(
             String conteudo,
             List<String> tagsSugeridas,

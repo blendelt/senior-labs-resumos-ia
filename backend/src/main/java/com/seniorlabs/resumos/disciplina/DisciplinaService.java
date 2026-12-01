@@ -54,7 +54,6 @@ public class DisciplinaService {
         repository.delete(obter(id));
     }
 
-    /** Usado por outras features que precisam garantir que a disciplina existe. */
     public Disciplina obter(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Disciplina", id));

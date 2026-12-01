@@ -39,7 +39,6 @@ public class Aula {
     private Instant criadoEm;
 
     protected Aula() {
-        // JPA
     }
 
     public Aula(Disciplina disciplina, String titulo, Integer numero, LocalDate dataAula) {

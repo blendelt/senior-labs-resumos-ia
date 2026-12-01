@@ -50,7 +50,6 @@ public final class ResumoDtos {
         }
     }
 
-    /** Critérios de ordenação da busca. */
     public enum Ordenacao {
         RELEVANCIA, DATA, TAMANHO
     }

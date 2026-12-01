@@ -8,11 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/**
- * Padroniza as tags (palavras-chave) do resumo: minúsculas, sem espaços extras e sem '#',
- * sem duplicadas, com limite de quantidade e tamanho. Assim "Funções", " funções " e "#Funções"
- * viram a mesma tag e o filtro por tag funciona de forma previsível.
- */
+/** Padroniza tags (minúsculas, sem '#', sem duplicadas, com limite): "#Funções" e " funções " viram a mesma. */
 public final class TagNormalizer {
 
     public static final int MAX_TAGS = 15;
@@ -23,10 +19,7 @@ public final class TagNormalizer {
     private TagNormalizer() {
     }
 
-    /**
-     * Ordena em ordem alfabética do português ("álgebra" antes de "frança"), de forma independente
-     * da collation configurada no banco.
-     */
+    /** Ordem alfabética do português, independente da collation do banco. */
     public static List<String> ordenar(Collection<String> tags) {
         Collator collator = Collator.getInstance(PT_BR); // Collator não é thread-safe: uma instância por chamada
         Comparator<String> comparador = collator::compare;

@@ -21,7 +21,6 @@ export class BuscaPage implements OnInit {
   protected readonly rotuloOrigem = ROTULO_ORIGEM;
   protected readonly textoPlano = markdownParaTextoPlano;
 
-  // filtros
   protected readonly texto = signal('');
   protected readonly disciplinaId = signal<number | null>(null);
   protected readonly aulaId = signal<number | null>(null);
@@ -30,12 +29,10 @@ export class BuscaPage implements OnInit {
   protected readonly direcao = signal<Direcao>('DESC');
   protected readonly pagina = signal(0);
 
-  // dados auxiliares dos filtros
   protected readonly disciplinas = signal<Disciplina[]>([]);
   protected readonly aulas = signal<Aula[]>([]);
   protected readonly tagsDisponiveis = signal<string[]>([]);
 
-  // resultado
   protected readonly resultado = signal<PaginaBusca | null>(null);
   protected readonly buscando = signal(false);
   protected readonly totalPaginas = computed(() => {

@@ -20,10 +20,7 @@ import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/**
- * Resumo de uma aula. A coluna {@code busca} (tsvector) existe na tabela, mas é gerada pelo
- * PostgreSQL e por isso não é mapeada aqui: a busca é feita em {@link ResumoBuscaRepository}.
- */
+/** Resumo de uma aula. A coluna {@code busca} (tsvector) é gerada pelo PostgreSQL e não é mapeada aqui. */
 @Entity
 @Table(name = "resumo")
 public class Resumo {
@@ -58,7 +55,6 @@ public class Resumo {
     private Instant atualizadoEm;
 
     protected Resumo() {
-        // JPA
     }
 
     public Resumo(Aula aula, String titulo, String conteudo, OrigemResumo origem, Set<String> tags) {

@@ -89,8 +89,6 @@ export class ResumoEditorPage implements OnInit {
     });
   }
 
-  // ---------- edição ----------
-
   protected iniciarEdicao(): void {
     const r = this.resumo();
     this.form.setValue({ titulo: r?.titulo ?? this.aula()?.titulo ?? '', conteudo: r?.conteudo ?? '' });
@@ -144,8 +142,6 @@ export class ResumoEditorPage implements OnInit {
     });
   }
 
-  // ---------- assistente: arquivo ----------
-
   protected aoSelecionarArquivo(evento: Event): void {
     const campo = evento.target as HTMLInputElement;
     const arquivo = campo.files?.[0];
@@ -191,8 +187,6 @@ export class ResumoEditorPage implements OnInit {
       this.focarEditor();
     }
   }
-
-  // ---------- assistente: tema ----------
 
   protected gerarPorTema(): void {
     const tema = this.tema().trim();

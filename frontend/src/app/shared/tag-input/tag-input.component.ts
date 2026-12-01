@@ -5,10 +5,6 @@ export function normalizarTag(valor: string): string {
   return valor.trim().replace(/^#+/, '').replace(/\s+/g, ' ').toLowerCase().slice(0, 40).trim();
 }
 
-/**
- * Campo de tags acessível: digite e pressione Enter ou vírgula para adicionar;
- * Backspace com o campo vazio remove a última; cada tag tem botão de remover com rótulo.
- */
 @Component({
   selector: 'app-tag-input',
   template: `

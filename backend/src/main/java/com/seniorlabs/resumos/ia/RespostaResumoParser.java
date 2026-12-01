@@ -7,11 +7,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Separa o texto devolvido pela IA em conteúdo do resumo + tags sugeridas
- * (a partir da linha "TAGS: a, b, c" pedida no prompt). Tolerante a variações
- * comuns do modelo, como "**Tags:**" ou "Palavras-chave:".
- */
+/** Separa a resposta da IA em conteúdo e tags (linha "TAGS:"), tolerando variações como "**Tags:**". */
 public final class RespostaResumoParser {
 
     private static final Pattern LINHA_TAGS = Pattern.compile(
@@ -34,7 +30,7 @@ public final class RespostaResumoParser {
             fimUltima = matcher.end();
             tagsBrutas = matcher.group(2);
             if (resposta.substring(0, matcher.start()).isBlank()) {
-                break; // tags na primeira linha: não procura mais
+                break;
             }
         }
         if (tagsBrutas == null) {

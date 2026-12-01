@@ -28,11 +28,7 @@ public class LimitadorJanelaFixa {
         this.clock = clock;
     }
 
-    /**
-     * Registra uma tentativa.
-     *
-     * @return 0 se permitida; caso contrário, os segundos até a janela liberar
-     */
+    /** @return 0 se permitida; senão, os segundos até a janela liberar */
     public long tentarConsumir(String chave) {
         long agora = clock.millis();
         if (janelas.size() > LIMPAR_ACIMA_DE) {

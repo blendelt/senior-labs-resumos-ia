@@ -37,10 +37,7 @@ public class ResumoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Resumo da aula", aulaId));
     }
 
-    /**
-     * Cria ou substitui o resumo da aula (a regra é: uma aula tem no máximo um resumo).
-     * É o mesmo endpoint usado para salvar resumos escritos à mão e os gerados pela IA.
-     */
+    /** Cria ou atualiza o resumo da aula: uma aula tem no máximo um resumo. */
     @Transactional
     public ResultadoSalvar salvar(Long aulaId, ResumoRequest request) {
         Aula aula = aulaService.obter(aulaId);

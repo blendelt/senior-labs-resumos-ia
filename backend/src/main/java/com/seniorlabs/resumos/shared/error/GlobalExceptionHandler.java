@@ -18,9 +18,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Converte exceções em respostas RFC 7807 (application/problem+json).
- * Estende {@link ResponseEntityExceptionHandler} para que as exceções padrão do Spring MVC
- * (404, 405, corpo inválido, upload grande demais...) mantenham o status HTTP correto.
+ * Converte exceções em respostas RFC 7807. Estende {@link ResponseEntityExceptionHandler} para que as
+ * exceções padrão do Spring MVC mantenham o status HTTP correto.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {

@@ -28,7 +28,6 @@ public class Disciplina {
     private Instant criadoEm;
 
     protected Disciplina() {
-        // JPA
     }
 
     public Disciplina(String nome, String descricao) {

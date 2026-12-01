@@ -116,7 +116,6 @@ export class IaApi {
   }
 }
 
-/** Converte o filtro em query params, omitindo valores vazios. */
 export function montarParametrosBusca(filtro: FiltroBusca): HttpParams {
   let params = new HttpParams();
   if (filtro.q?.trim()) params = params.set('q', filtro.q.trim());

@@ -21,16 +21,12 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-/**
- * Extrai o texto bruto de PDF, DOCX e TXT no backend usando Apache Tika
- * (uma única biblioteca para os três formatos, com detecção de tipo pelo conteúdo).
- */
+/** Extrai o texto de PDF, DOCX e TXT com Apache Tika, detectando o tipo pelo conteúdo. */
 @Service
 public class TextExtractionService {
 
     private static final Logger log = LoggerFactory.getLogger(TextExtractionService.class);
 
-    /** Tipos MIME aceitos e o rótulo exibido ao usuário. */
     static final Map<String, String> TIPOS_SUPORTADOS = Map.of(
             "application/pdf", "PDF",
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "DOCX",
@@ -82,17 +78,12 @@ public class TextExtractionService {
         }
     }
 
-    /** Número de páginas informado pelo Tika após o parse do PDF (0 se ausente). */
     private static int paginas(Metadata metadata) {
         Integer paginas = metadata.getInt(PagedText.N_PAGES);
         return paginas == null ? 0 : paginas;
     }
 
-    /**
-     * TXT é decodificado de forma determinística: UTF-8 estrito e, se os bytes não forem UTF-8 válido,
-     * Windows-1252 (padrão de arquivos salvos no Bloco de Notas antigo em pt-BR). A detecção estatística
-     * de charset erra com frequência em textos curtos com poucos acentos.
-     */
+    /** UTF-8 estrito com fallback para Windows-1252: detecção estatística de charset erra em textos curtos. */
     static String lerTextoPuro(InputStream in) throws IOException {
         byte[] bytes = in.readAllBytes();
         try {

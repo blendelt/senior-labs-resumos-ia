@@ -57,7 +57,6 @@ public class SeniorTokenProvider {
         return token;
     }
 
-    /** Descarta o token em cache (ex.: após receber 401). */
     public synchronized void invalidar() {
         token = null;
         expiraEm = Instant.EPOCH;

@@ -56,10 +56,7 @@ public class SeniorContentGeneratorClient implements ContentGeneratorClient {
         return new RespostaIa(resposta.text().strip(), valor(resposta.promptTokens()), replyTokens);
     }
 
-    /**
-     * Repete a chamada em falhas transitórias (ver {@link ErrosIa#transitorio}), com espera crescente.
-     * Em textos longos são dezenas de chamadas, e uma conexão derrubada não pode descartar todo o trabalho.
-     */
+    /** Repete em falhas transitórias (ver {@link ErrosIa#transitorio}), com espera crescente. */
     private CompletionsResponse enviarComNovasTentativas(Map<String, Object> corpo) {
         int tentativas = Math.max(1, props.tentativas());
         for (int tentativa = 1; ; tentativa++) {

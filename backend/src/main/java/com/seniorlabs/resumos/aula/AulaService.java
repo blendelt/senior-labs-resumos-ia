@@ -59,7 +59,6 @@ public class AulaService {
         repository.delete(obter(id));
     }
 
-    /** Usado pela feature de resumos para garantir que a aula existe. */
     public Aula obter(Long id) {
         return repository.findWithDisciplinaById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Aula", id));

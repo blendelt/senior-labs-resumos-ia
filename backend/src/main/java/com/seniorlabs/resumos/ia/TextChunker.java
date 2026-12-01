@@ -3,10 +3,7 @@ package com.seniorlabs.resumos.ia;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Divide textos longos em blocos que cabem no contexto do modelo, cortando preferencialmente
- * entre parágrafos, depois entre frases e, por último, entre palavras.
- */
+/** Divide textos longos em blocos, cortando de preferência entre parágrafos, depois frases, depois palavras. */
 public final class TextChunker {
 
     private static final String[] SEPARADORES = {"\n\n", "\n", ". ", "? ", "! ", "; ", " "};
@@ -42,11 +39,7 @@ public final class TextChunker {
         return blocos;
     }
 
-    /**
-     * Devolve o final do texto com no máximo {@code maxCaracteres}, começando de preferência no início de
-     * uma frase (ou, se não houver, de uma palavra). Usado para dar continuidade entre blocos consecutivos
-     * sem duplicar conteúdo nos blocos em si.
-     */
+    /** Final do texto, começando de preferência numa frase; dá continuidade entre blocos consecutivos. */
     public static String finalDe(String texto, int maxCaracteres) {
         if (texto == null || texto.isBlank() || maxCaracteres <= 0) {
             return "";
@@ -67,7 +60,6 @@ public final class TextChunker {
         return (espaco >= 0 ? limpo.substring(espaco + 1) : limpo.substring(inicio)).strip();
     }
 
-    /** Procura o separador mais "natural" na segunda metade da janela [inicio, fim). */
     private static int melhorCorte(String texto, int inicio, int fim) {
         int minimo = inicio + (fim - inicio) / 2;
         for (String separador : SEPARADORES) {
