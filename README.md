@@ -147,9 +147,10 @@ Documentação interativa em `/swagger-ui.html` (OpenAPI em `/v3/api-docs`).
 - `IaServiceTest`, `TextChunkerTest`, `RespostaResumoParserTest`, `TextExtractionServiceTest`, `ResumoServiceTest`,
   `TagNormalizerTest`, `LimitadorJanelaFixaTest`: testes unitários.
 
-**Frontend** (`ng test`): 27 testes cobrindo a renderização de Markdown (inclusive a remoção de scripts), o campo de tags (teclado e acessibilidade), o interceptor de erros,
-os clientes da API, a tela de disciplinas (listagem, validação, criação) e o editor de resumo (pré-visualização da
-extração, geração por tema, salvamento com a origem correta, validação de arquivo).
+**Frontend** (`ng test`): 33 testes cobrindo a renderização de Markdown (inclusive a remoção de scripts), o campo de tags (teclado e acessibilidade), o interceptor de erros,
+os clientes da API, a tela de disciplinas (listagem, filtro por nome, erro de carregamento, validação, criação), o
+destaque dos termos da busca e o editor de resumo (pré-visualização da extração, geração por tema, salvamento com a
+origem correta, validação de arquivo).
 
 ---
 
