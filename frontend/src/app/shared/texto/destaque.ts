@@ -3,7 +3,8 @@ export interface PedacoTexto {
   destaque: boolean;
 }
 
-function semAcento(valor: string): string {
+/** Minúsculas e sem acento, para comparar textos como "Ciências" e "ciencias". */
+export function semAcento(valor: string): string {
   return valor.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 }
 

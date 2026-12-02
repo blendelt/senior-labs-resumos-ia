@@ -33,6 +33,21 @@ describe('DisciplinasPage', () => {
     expect(el.querySelector('a[href="/disciplinas/1"]')).not.toBeNull();
   });
 
+  it('filtra as disciplinas pelo nome, sem diferenciar acentos', async () => {
+    const ciencias: Disciplina = { id: 2, nome: 'Ciências', descricao: null, criadoEm: '2026-01-01T00:00:00Z' };
+    controle.expectOne('/api/disciplinas').flush([ciencias, MATEMATICA]);
+    await fixture.whenStable();
+
+    const filtro = el.querySelector<HTMLInputElement>('#filtro-disciplinas')!;
+    filtro.value = 'ciencia';
+    filtro.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    const nomes = Array.from(el.querySelectorAll('.grade h3')).map((h) => h.textContent?.trim());
+    expect(nomes).toEqual(['Ciências']);
+    expect(el.querySelector('#filtro-disciplinas-total')?.textContent).toContain('1 de 2');
+  });
+
   it('mostra estado vazio quando não há disciplinas', async () => {
     controle.expectOne('/api/disciplinas').flush([]);
     await fixture.whenStable();

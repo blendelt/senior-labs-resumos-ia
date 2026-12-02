@@ -1,6 +1,7 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { campoInvalido } from '../../shared/forms/campo-invalido';
+import { semAcento } from '../../shared/texto/destaque';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { DisciplinaApi } from '../../core/api/api';
@@ -54,8 +55,27 @@ import { NotificacaoService } from '../../core/notificacao.service';
       } @else if (!disciplinas().length) {
         <p class="vazio">Nenhuma disciplina cadastrada ainda. Comece adicionando uma acima.</p>
       } @else {
+        <div class="filtro-lista">
+          <label for="filtro-disciplinas">Filtrar por nome</label>
+          <input
+            id="filtro-disciplinas"
+            type="search"
+            placeholder="Ex.: matematica"
+            [value]="filtro()"
+            (input)="filtro.set($any($event.target).value)"
+            aria-describedby="filtro-disciplinas-total"
+          />
+          <small id="filtro-disciplinas-total" class="texto-suave" role="status">
+            @if (filtro().trim()) {
+              {{ disciplinasFiltradas().length }} de {{ disciplinas().length }} disciplinas
+            }
+          </small>
+        </div>
+        @if (!disciplinasFiltradas().length) {
+          <p class="vazio">Nenhuma disciplina com "{{ filtro().trim() }}" no nome.</p>
+        }
         <ul class="grade">
-          @for (d of disciplinas(); track d.id) {
+          @for (d of disciplinasFiltradas(); track d.id) {
             <li class="cartao cartao--item">
               <h3><a [routerLink]="['/disciplinas', d.id]">{{ d.nome }}</a></h3>
               @if (d.descricao) {
@@ -91,6 +111,13 @@ export class DisciplinasPage implements OnInit {
   protected readonly carregando = signal(true);
   protected readonly salvando = signal(false);
   protected readonly editandoId = signal<number | null>(null);
+  protected readonly filtro = signal('');
+
+  /** Filtra pelo nome enquanto o usuário digita, sem diferenciar maiúsculas nem acentos. */
+  protected readonly disciplinasFiltradas = computed(() => {
+    const termo = semAcento(this.filtro().trim());
+    return termo ? this.disciplinas().filter((d) => semAcento(d.nome).includes(termo)) : this.disciplinas();
+  });
 
   protected readonly form = this.fb.group({
     nome: ['', [Validators.required, Validators.maxLength(120)]],
