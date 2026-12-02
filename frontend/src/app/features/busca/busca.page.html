@@ -92,8 +92,31 @@
           <li class="cartao cartao--item">
             <p class="texto-suave">{{ item.disciplinaNome }} › {{ item.aulaTitulo }}</p>
             <h3><a [routerLink]="['/aulas', item.aulaId, 'resumo']">{{ item.titulo }}</a></h3>
-            <!-- em uma linha só: quebras de linha aqui virariam espaços dentro do texto -->
-            <p class="trecho">@for (p of trechoDestacado(item.trecho); track $index) {@if (p.destaque) {<mark>{{ p.texto }}</mark>} @else {<ng-container>{{ p.texto }}</ng-container>}}@if (item.tamanho > item.trecho.length) {…}</p>
+            @if (estaAberto(item.id)) {
+              @if (abertos().get(item.id); as conteudo) {
+                <app-markdown
+                  class="resumo-completo"
+                  [attr.id]="'resumo-completo-' + item.id"
+                  [conteudo]="conteudoDestacado(conteudo)"
+                />
+              } @else {
+                <p role="status" class="texto-suave">Carregando o resumo…</p>
+              }
+            } @else {
+              <!-- em uma linha só: quebras de linha aqui virariam espaços dentro do texto -->
+              <p class="trecho">@for (p of trechoDestacado(item.trecho); track $index) {@if (p.destaque) {<mark>{{ p.texto }}</mark>} @else {<ng-container>{{ p.texto }}</ng-container>}}@if (item.tamanho > item.trecho.length) {…}</p>
+            }
+            @if (item.tamanho > item.trecho.length) {
+              <button
+                type="button"
+                class="botao-link"
+                [attr.aria-expanded]="estaAberto(item.id)"
+                [attr.aria-controls]="'resumo-completo-' + item.id"
+                (click)="alternarResumo(item)"
+              >
+                {{ estaAberto(item.id) ? 'Ver menos' : 'Ver mais' }}
+              </button>
+            }
             @if (item.tags.length) {
               <ul class="tags" aria-label="Tags">
                 @for (t of item.tags; track t) {

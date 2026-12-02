@@ -23,6 +23,16 @@ export function termosDaBusca(consulta: string): string[] {
     });
 }
 
+/**
+ * Marca os termos dentro de um Markdown com {@code <mark>}. O marked mantém essa tag e o sanitizador do
+ * Angular também, então o resumo completo aparece formatado e com as palavras buscadas destacadas.
+ */
+export function destacarMarkdown(markdown: string, termos: string[]): string {
+  return destacar(markdown, termos)
+    .map((p) => (p.destaque ? `<mark>${p.texto}</mark>` : p.texto))
+    .join('');
+}
+
 /** Divide o texto em pedaços, marcando as palavras que começam com algum dos termos. */
 export function destacar(texto: string, termos: string[]): PedacoTexto[] {
   if (!texto || !termos.length) {

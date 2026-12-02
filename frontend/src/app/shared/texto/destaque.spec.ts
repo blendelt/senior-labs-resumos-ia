@@ -1,4 +1,12 @@
-import { destacar, termosDaBusca } from './destaque';
+import { destacar, destacarMarkdown, termosDaBusca } from './destaque';
+
+describe('destacarMarkdown', () => {
+  it('envolve os termos com <mark> sem mexer na marcação', () => {
+    expect(destacarMarkdown('## Células\n\nA **célula** vive.', termosDaBusca('celula'))).toBe(
+      '## <mark>Células</mark>\n\nA **<mark>célula</mark>** vive.',
+    );
+  });
+});
 
 describe('termosDaBusca', () => {
   it('ignora aspas, OR, exclusões e termos curtos, sem acento e reduzindo palavras longas', () => {

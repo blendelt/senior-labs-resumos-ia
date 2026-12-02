@@ -3,15 +3,24 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Subject, debounceTime, finalize, switchMap } from 'rxjs';
 import { AulaApi, DisciplinaApi, ResumoApi } from '../../core/api/api';
-import { Aula, Direcao, Disciplina, FiltroBusca, Ordenacao, PaginaBusca, ROTULO_ORIGEM } from '../../core/models';
-import { markdownParaTextoPlano } from '../../shared/markdown/markdown.component';
-import { PedacoTexto, destacar, termosDaBusca } from '../../shared/texto/destaque';
+import {
+  Aula,
+  Direcao,
+  Disciplina,
+  FiltroBusca,
+  Ordenacao,
+  PaginaBusca,
+  ROTULO_ORIGEM,
+  ResumoItemBusca,
+} from '../../core/models';
+import { MarkdownComponent, markdownParaTextoPlano } from '../../shared/markdown/markdown.component';
+import { PedacoTexto, destacar, destacarMarkdown, termosDaBusca } from '../../shared/texto/destaque';
 
 const TAMANHO_PAGINA = 10;
 
 @Component({
   selector: 'app-busca-page',
-  imports: [RouterLink, DatePipe, DecimalPipe],
+  imports: [RouterLink, DatePipe, DecimalPipe, MarkdownComponent],
   templateUrl: './busca.page.html',
 })
 export class BuscaPage implements OnInit {
@@ -44,9 +53,46 @@ export class BuscaPage implements OnInit {
 
   private readonly gatilho = new Subject<FiltroBusca>();
 
+  /** Resumos abertos com "Ver mais": id do resumo -> conteúdo completo (null enquanto carrega). */
+  protected readonly abertos = signal(new Map<number, string | null>());
+
   /** Trecho do resultado em texto corrido, com as palavras buscadas marcadas. */
   protected trechoDestacado(trecho: string): PedacoTexto[] {
     return destacar(markdownParaTextoPlano(trecho), this.termos());
+  }
+
+  protected conteudoDestacado(conteudo: string): string {
+    return destacarMarkdown(conteudo, this.termos());
+  }
+
+  protected estaAberto(id: number): boolean {
+    return this.abertos().has(id);
+  }
+
+  /** Abre o resumo completo dentro do resultado (busca o texto na primeira vez) ou fecha de volta no trecho. */
+  protected alternarResumo(item: ResumoItemBusca): void {
+    if (this.estaAberto(item.id)) {
+      this.atualizarAbertos((m) => m.delete(item.id));
+      return;
+    }
+    this.atualizarAbertos((m) => m.set(item.id, null));
+    this.resumoApi.buscarPorAula(item.aulaId).subscribe({
+      next: (resumo) =>
+        this.atualizarAbertos((m) => {
+          if (m.has(item.id)) {
+            m.set(item.id, resumo.conteudo);
+          }
+        }),
+      error: () => this.atualizarAbertos((m) => m.delete(item.id)),
+    });
+  }
+
+  private atualizarAbertos(mudar: (abertos: Map<number, string | null>) => void): void {
+    this.abertos.update((atual) => {
+      const copia = new Map(atual); // um Map novo, para o signal perceber a mudança
+      mudar(copia);
+      return copia;
+    });
   }
 
   ngOnInit(): void {
@@ -60,7 +106,10 @@ export class BuscaPage implements OnInit {
           return this.resumoApi.buscar(filtro).pipe(finalize(() => this.buscando.set(false)));
         }),
       )
-      .subscribe((r) => this.resultado.set(r));
+      .subscribe((r) => {
+        this.resultado.set(r);
+        this.abertos.set(new Map()); // resultados novos começam fechados
+      });
     this.buscar();
   }
 
