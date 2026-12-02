@@ -109,16 +109,21 @@
       } @else {
         <form class="campo" (submit)="$event.preventDefault(); gerarPorTema()">
           <label for="tema">Tema do resumo</label>
-          <input
+          <textarea
             id="tema"
             name="tema"
-            type="text"
+            rows="3"
             maxlength="300"
-            placeholder="Ex.: Função afim e seu gráfico"
+            placeholder="Ex.: Função afim e seu gráfico: coeficientes, raiz e exemplos do dia a dia"
             [value]="tema()"
             (input)="tema.set($any($event.target).value)"
+            (keydown.control.enter)="gerarPorTema()"
             [disabled]="ocupado()"
-          />
+            aria-describedby="tema-dica"
+          ></textarea>
+          <small id="tema-dica" class="dica-campo">
+            Descreva o assunto e o que deve ser abordado. {{ tema().length }}/300 · Ctrl+Enter gera.
+          </small>
           <div class="acoes">
             <button type="submit" class="botao botao--primario" [disabled]="ocupado()">Gerar resumo</button>
           </div>
@@ -172,7 +177,7 @@
             </div>
           </div>
           @if (preVisualizando()) {
-            <div class="previa-markdown" aria-label="Pré-visualização do resumo" role="region">
+            <div id="previa-resumo" class="previa-markdown" aria-label="Pré-visualização do resumo" role="region" tabindex="-1">
               @if (form.controls.conteudo.value.trim()) {
                 <app-markdown [conteudo]="form.controls.conteudo.value" />
               } @else {

@@ -209,7 +209,9 @@ export class ResumoEditorPage implements OnInit {
       this.notificacoes.info('Informe um tema com pelo menos 3 caracteres.');
       return;
     }
-    this.gerar(this.iaApi.gerarPorTema(tema, this.aulaId()), tema);
+    // o tema pode ter várias linhas: o título sugerido usa só a primeira, curta o bastante para o campo
+    const tituloSugerido = tema.split('\n')[0].trim().slice(0, 100);
+    this.gerar(this.iaApi.gerarPorTema(tema, this.aulaId()), tituloSugerido);
   }
 
   private gerar(requisicao: ReturnType<IaApi['resumirTexto']>, tituloSugerido?: string): void {
@@ -227,7 +229,9 @@ export class ResumoEditorPage implements OnInit {
         this.tags.set(gerado.tagsSugeridas);
       }
       this.notificacoes.sucesso('Resumo gerado! Revise o texto e clique em "Salvar resumo".');
-      this.focarEditor();
+      // mostra o resumo já formatado; para editar, o usuário volta em "Escrever"
+      this.preVisualizando.set(true);
+      setTimeout(() => document.getElementById('previa-resumo')?.focus());
     });
   }
 

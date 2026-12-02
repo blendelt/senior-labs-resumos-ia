@@ -91,6 +91,8 @@ describe('ResumoEditorPage', () => {
     await fixture.whenStable();
 
     expect(el.querySelector<HTMLTextAreaElement>('#resumo-conteudo')?.value).toBe(gerado.conteudo);
+    // depois de gerar, o resumo aparece já formatado na pré-visualização
+    expect(el.querySelector('#previa-resumo')?.textContent).toContain('A luz é convertida em energia química.');
     expect(Array.from(el.querySelectorAll('.tag-input li.tag span')).map((s) => s.textContent)).toEqual([
       'fotossíntese',
       'botânica',

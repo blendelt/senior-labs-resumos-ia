@@ -222,6 +222,7 @@ textarea {
   background: #fff;
 }
 textarea { resize: vertical; line-height: 1.5; }
+.dica-campo { font-size: 0.85rem; color: var(--cor-texto-suave); }
 input[aria-invalid='true'],
 textarea[aria-invalid='true'] { border-color: var(--cor-perigo); }
 input:disabled, select:disabled { background: #eef0f5; }
