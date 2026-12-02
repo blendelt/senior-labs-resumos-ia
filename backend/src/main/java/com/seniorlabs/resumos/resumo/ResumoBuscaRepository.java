@@ -32,12 +32,43 @@ public class ResumoBuscaRepository {
         this.jdbc = jdbc;
     }
 
+    private static final String FROM = " FROM resumo r"
+            + " JOIN aula a ON a.id = r.aula_id"
+            + " JOIN disciplina d ON d.id = a.disciplina_id";
+
     public PaginaBusca buscar(FiltroBusca filtro) {
         MapSqlParameterSource params = new MapSqlParameterSource();
-        boolean temTexto = filtro.texto() != null && !filtro.texto().isBlank();
+        boolean temTexto = temTexto(filtro);
+        String where = montarFiltros(filtro, params);
 
+        Long total = jdbc.queryForObject("SELECT count(*)" + FROM + where, params, Long.class);
+        if (total == null || total == 0) {
+            return new PaginaBusca(List.of(), 0, filtro.pagina(), filtro.tamanhoPagina());
+        }
+
+        String relevancia = temTexto
+                ? "ts_rank(r.busca, websearch_to_tsquery(" + CONFIG_FTS + ", :texto))"
+                : "0";
+
+        String sql = "SELECT r.id, r.titulo, left(r.conteudo, 240) AS trecho, length(r.conteudo) AS tamanho,"
+                + " r.origem, r.atualizado_em, a.id AS aula_id, a.titulo AS aula_titulo,"
+                + " d.id AS disciplina_id, d.nome AS disciplina_nome,"
+                + " (SELECT array_agg(t.tag) FROM resumo_tag t WHERE t.resumo_id = r.id) AS tags,"
+                + " " + relevancia + " AS relevancia"
+                + FROM + where
+                + " ORDER BY " + ordenacao(filtro.ordenacao(), filtro.direcao(), temTexto)
+                + " LIMIT :limite OFFSET :deslocamento";
+        params.addValue("limite", filtro.tamanhoPagina());
+        params.addValue("deslocamento", (long) filtro.pagina() * filtro.tamanhoPagina());
+
+        List<ResumoItemBusca> itens = jdbc.query(sql, params, MAPPER);
+        return new PaginaBusca(itens, total, filtro.pagina(), filtro.tamanhoPagina());
+    }
+
+    /** Monta o WHERE só com os filtros informados; os valores entram em {@code params}, nunca no texto. */
+    private static String montarFiltros(FiltroBusca filtro, MapSqlParameterSource params) {
         StringBuilder where = new StringBuilder(" WHERE 1 = 1");
-        if (temTexto) {
+        if (temTexto(filtro)) {
             where.append(" AND r.busca @@ websearch_to_tsquery(" + CONFIG_FTS + ", :texto)");
             params.addValue("texto", filtro.texto().trim());
         }
@@ -56,33 +87,11 @@ public class ResumoBuscaRepository {
             params.addValue("tags", filtro.tags());
             params.addValue("qtdTags", filtro.tags().size());
         }
+        return where.toString();
+    }
 
-        String from = " FROM resumo r"
-                + " JOIN aula a ON a.id = r.aula_id"
-                + " JOIN disciplina d ON d.id = a.disciplina_id";
-
-        Long total = jdbc.queryForObject("SELECT count(*)" + from + where, params, Long.class);
-        if (total == null || total == 0) {
-            return new PaginaBusca(List.of(), 0, filtro.pagina(), filtro.tamanhoPagina());
-        }
-
-        String relevancia = temTexto
-                ? "ts_rank(r.busca, websearch_to_tsquery(" + CONFIG_FTS + ", :texto))"
-                : "0";
-
-        String sql = "SELECT r.id, r.titulo, left(r.conteudo, 240) AS trecho, length(r.conteudo) AS tamanho,"
-                + " r.origem, r.atualizado_em, a.id AS aula_id, a.titulo AS aula_titulo,"
-                + " d.id AS disciplina_id, d.nome AS disciplina_nome,"
-                + " (SELECT array_agg(t.tag) FROM resumo_tag t WHERE t.resumo_id = r.id) AS tags,"
-                + " " + relevancia + " AS relevancia"
-                + from + where
-                + " ORDER BY " + ordenacao(filtro.ordenacao(), filtro.direcao(), temTexto)
-                + " LIMIT :limite OFFSET :deslocamento";
-        params.addValue("limite", filtro.tamanhoPagina());
-        params.addValue("deslocamento", (long) filtro.pagina() * filtro.tamanhoPagina());
-
-        List<ResumoItemBusca> itens = jdbc.query(sql, params, MAPPER);
-        return new PaginaBusca(itens, total, filtro.pagina(), filtro.tamanhoPagina());
+    private static boolean temTexto(FiltroBusca filtro) {
+        return filtro.texto() != null && !filtro.texto().isBlank();
     }
 
     /** Monta o ORDER BY a partir de enums (nunca de texto livre do usuário). */
