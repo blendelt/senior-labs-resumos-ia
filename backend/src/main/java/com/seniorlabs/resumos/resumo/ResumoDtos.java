@@ -67,6 +67,13 @@ public final class ResumoDtos {
             Direcao direcao,
             int pagina,
             int tamanhoPagina) {
+
+        /** Página a partir de 0, tamanho entre 1 e o máximo e tags no mesmo formato da gravação. */
+        FiltroBusca normalizado(int tamanhoMaximo) {
+            List<String> tagsNormalizadas = tags == null ? List.of() : List.copyOf(TagNormalizer.normalizar(tags));
+            return new FiltroBusca(texto, disciplinaId, aulaId, tagsNormalizadas, ordenacao, direcao,
+                    Math.max(pagina, 0), Math.clamp(tamanhoPagina, 1, tamanhoMaximo));
+        }
     }
 
     public record ResumoItemBusca(

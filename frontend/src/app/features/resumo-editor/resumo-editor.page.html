@@ -138,10 +138,10 @@
             formControlName="titulo"
             maxlength="200"
             required
-            [attr.aria-invalid]="campoInvalido('titulo')"
+            [attr.aria-invalid]="campoInvalido(form.controls.titulo)"
             aria-describedby="resumo-titulo-erro"
           />
-          @if (campoInvalido('titulo')) {
+          @if (campoInvalido(form.controls.titulo)) {
             <small id="resumo-titulo-erro" class="erro-campo">Informe o título.</small>
           }
         </div>
@@ -172,11 +172,11 @@
             rows="16"
             required
             [hidden]="preVisualizando()"
-            [attr.aria-invalid]="campoInvalido('conteudo')"
+            [attr.aria-invalid]="campoInvalido(form.controls.conteudo)"
             aria-describedby="resumo-conteudo-erro"
             placeholder="Escreva o resumo ou use o assistente de IA ao lado. Aceita Markdown (## título, - item, **negrito**)."
           ></textarea>
-          @if (campoInvalido('conteudo')) {
+          @if (campoInvalido(form.controls.conteudo)) {
             <small id="resumo-conteudo-erro" class="erro-campo">Escreva o conteúdo do resumo.</small>
           }
         </div>

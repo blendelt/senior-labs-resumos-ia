@@ -8,11 +8,13 @@ import com.seniorlabs.resumos.ia.IaDtos.ResumoGeradoResponse;
 import com.seniorlabs.resumos.ia.RespostaResumoParser.ResumoGerado;
 import com.seniorlabs.resumos.resumo.OrigemResumo;
 import com.seniorlabs.resumos.shared.error.IaIndisponivelException;
+import com.seniorlabs.resumos.shared.error.RequisicaoInvalidaException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -51,7 +53,7 @@ public class IaService {
 
         List<String> blocos = TextChunker.dividir(texto, props.maxCaracteresPorBloco());
         if (blocos.isEmpty()) {
-            throw new IllegalArgumentException("O texto informado está vazio.");
+            throw new RequisicaoInvalidaException("O texto informado está vazio.");
         }
         boolean truncado = false;
         if (blocos.size() > props.maxBlocos()) {
@@ -100,32 +102,14 @@ public class IaService {
         List<String> atuais = anotacoes;
         int limite = props.maxCaracteresPorBloco();
         for (int rodada = 1; rodada <= MAX_RODADAS_CONDENSACAO; rodada++) {
-            String unidas = String.join(SEPARADOR_PARTES, atuais);
-            if (unidas.length() <= limite) {
+            if (String.join(SEPARADOR_PARTES, atuais).length() <= limite) {
                 return rotular(atuais);
             }
             List<List<String>> grupos = agrupar(atuais, limite);
             if (grupos.size() == atuais.size()) {
                 break; // cada anotação sozinha já passa do limite: condensar não reduziria nada
             }
-            List<String> prompts = new ArrayList<>(grupos.size());
-            List<Integer> indicesUnitarios = new ArrayList<>();
-
-            for (int i = 0; i < grupos.size(); i++) {
-                List<String> grupo = grupos.get(i);
-                if (grupo.size() == 1) {
-                    indicesUnitarios.add(i);
-                } else {
-                    prompts.add(PromptFactory.condensarAnotacoes(String.join(SEPARADOR_PARTES, grupo),
-                            i + 1, grupos.size(), contexto));
-                }
-            }
-            List<String> condensadas = textos(executarEmParalelo(prompts, acc));
-            List<String> proximas = new ArrayList<>(grupos.size());
-            int k = 0;
-            for (int i = 0; i < grupos.size(); i++) {
-                proximas.add(indicesUnitarios.contains(i) ? grupos.get(i).getFirst() : condensadas.get(k++));
-            }
+            List<String> proximas = condensarRodada(grupos, contexto, acc);
             log.info("Condensação rodada {}: {} anotações -> {}", rodada, atuais.size(), proximas.size());
             atuais = proximas;
         }
@@ -136,6 +120,24 @@ public class IaService {
                     unidas.length(), limite);
         }
         return rotular(atuais);
+    }
+
+    /** Uma rodada: grupos com várias anotações são condensados em paralelo; os de uma só seguem como estão. */
+    private List<String> condensarRodada(List<List<String>> grupos, String contexto, Acumulador acc) {
+        List<String> prompts = new ArrayList<>();
+        for (int i = 0; i < grupos.size(); i++) {
+            List<String> grupo = grupos.get(i);
+            if (grupo.size() > 1) {
+                prompts.add(PromptFactory.condensarAnotacoes(String.join(SEPARADOR_PARTES, grupo),
+                        i + 1, grupos.size(), contexto));
+            }
+        }
+        Iterator<String> condensadas = textos(executarEmParalelo(prompts, acc)).iterator();
+        List<String> proximas = new ArrayList<>(grupos.size());
+        for (List<String> grupo : grupos) {
+            proximas.add(grupo.size() == 1 ? grupo.getFirst() : condensadas.next());
+        }
+        return proximas;
     }
 
     /**

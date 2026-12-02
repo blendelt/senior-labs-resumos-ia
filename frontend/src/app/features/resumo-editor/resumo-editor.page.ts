@@ -2,6 +2,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { campoInvalido } from '../../shared/forms/campo-invalido';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AulaApi, ExtracaoApi, IaApi, ResumoApi } from '../../core/api/api';
@@ -108,10 +109,7 @@ export class ResumoEditorPage implements OnInit {
     }
   }
 
-  protected campoInvalido(campo: 'titulo' | 'conteudo'): boolean {
-    const c = this.form.controls[campo];
-    return c.invalid && (c.touched || c.dirty);
-  }
+  protected readonly campoInvalido = campoInvalido;
 
   protected salvar(): void {
     if (this.form.invalid) {

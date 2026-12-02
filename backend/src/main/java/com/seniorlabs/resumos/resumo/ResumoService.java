@@ -64,11 +64,7 @@ public class ResumoService {
     }
 
     public PaginaBusca buscar(FiltroBusca filtro) {
-        int pagina = Math.max(filtro.pagina(), 0);
-        int tamanho = Math.clamp(filtro.tamanhoPagina(), 1, TAMANHO_PAGINA_MAXIMO);
-        List<String> tags = filtro.tags() == null ? List.of() : List.copyOf(TagNormalizer.normalizar(filtro.tags()));
-        return buscaRepository.buscar(new FiltroBusca(filtro.texto(), filtro.disciplinaId(), filtro.aulaId(),
-                tags, filtro.ordenacao(), filtro.direcao(), pagina, tamanho));
+        return buscaRepository.buscar(filtro.normalizado(TAMANHO_PAGINA_MAXIMO));
     }
 
     public List<String> listarTags() {

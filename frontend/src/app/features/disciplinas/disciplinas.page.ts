@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { campoInvalido } from '../../shared/forms/campo-invalido';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { DisciplinaApi } from '../../core/api/api';
@@ -23,10 +24,10 @@ import { NotificacaoService } from '../../core/notificacao.service';
               formControlName="nome"
               maxlength="120"
               required
-              [attr.aria-invalid]="campoInvalido('nome')"
+              [attr.aria-invalid]="campoInvalido(form.controls.nome)"
               aria-describedby="disciplina-nome-erro"
             />
-            @if (campoInvalido('nome')) {
+            @if (campoInvalido(form.controls.nome)) {
               <small id="disciplina-nome-erro" class="erro-campo">Informe o nome da disciplina.</small>
             }
           </div>
@@ -100,10 +101,7 @@ export class DisciplinasPage implements OnInit {
     this.carregar();
   }
 
-  protected campoInvalido(campo: 'nome'): boolean {
-    const c = this.form.controls[campo];
-    return c.invalid && (c.touched || c.dirty);
-  }
+  protected readonly campoInvalido = campoInvalido;
 
   protected salvar(): void {
     if (this.form.invalid) {

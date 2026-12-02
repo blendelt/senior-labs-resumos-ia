@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, input, numberAttribute, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { campoInvalido } from '../../shared/forms/campo-invalido';
 import { RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { AulaApi, DisciplinaApi } from '../../core/api/api';
@@ -37,10 +38,10 @@ import { NotificacaoService } from '../../core/notificacao.service';
                 maxlength="160"
                 required
                 placeholder="Ex.: Aula 03 – Funções"
-                [attr.aria-invalid]="tituloInvalido()"
+                [attr.aria-invalid]="campoInvalido(form.controls.titulo)"
                 aria-describedby="aula-titulo-erro"
               />
-              @if (tituloInvalido()) {
+              @if (campoInvalido(form.controls.titulo)) {
                 <small id="aula-titulo-erro" class="erro-campo">Informe o título da aula.</small>
               }
             </div>
@@ -150,10 +151,7 @@ export class DisciplinaDetalhePage implements OnInit {
       });
   }
 
-  protected tituloInvalido(): boolean {
-    const c = this.form.controls.titulo;
-    return c.invalid && (c.touched || c.dirty);
-  }
+  protected readonly campoInvalido = campoInvalido;
 
   protected salvar(): void {
     if (this.form.invalid) {

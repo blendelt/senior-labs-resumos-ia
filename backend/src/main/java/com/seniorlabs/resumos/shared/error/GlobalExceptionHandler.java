@@ -68,8 +68,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .body(body);
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ProblemDetail argumentoInvalido(IllegalArgumentException ex) {
+    @ExceptionHandler(RequisicaoInvalidaException.class)
+    public ProblemDetail requisicaoInvalida(RequisicaoInvalidaException ex) {
         return problema(HttpStatus.BAD_REQUEST, "Requisição inválida", ex.getMessage());
     }
 
