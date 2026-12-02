@@ -48,6 +48,20 @@ describe('DisciplinasPage', () => {
     expect(el.querySelector('#filtro-disciplinas-total')?.textContent).toContain('1 de 2');
   });
 
+  it('mostra erro com opção de tentar de novo quando a lista não carrega', async () => {
+    controle.expectOne('/api/disciplinas').flush(null, { status: 502, statusText: 'Bad Gateway' });
+    await fixture.whenStable();
+
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Não foi possível carregar');
+    expect(el.textContent).not.toContain('Nenhuma disciplina cadastrada');
+
+    const tentar = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Tentar de novo'))!;
+    tentar.click();
+    controle.expectOne('/api/disciplinas').flush([MATEMATICA]);
+    await fixture.whenStable();
+    expect(el.querySelector('.grade h3')?.textContent).toContain('Matemática');
+  });
+
   it('mostra estado vazio quando não há disciplinas', async () => {
     controle.expectOne('/api/disciplinas').flush([]);
     await fixture.whenStable();

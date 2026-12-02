@@ -52,6 +52,11 @@ import { NotificacaoService } from '../../core/notificacao.service';
       <h2 id="titulo-lista-disciplinas" class="visualmente-oculto">Lista de disciplinas</h2>
       @if (carregando()) {
         <p role="status">Carregando disciplinas…</p>
+      } @else if (erroCarregamento()) {
+        <div class="vazio" role="alert">
+          <p>Não foi possível carregar as disciplinas. Verifique a conexão e tente de novo.</p>
+          <button type="button" class="botao" (click)="carregar()">Tentar de novo</button>
+        </div>
       } @else if (!disciplinas().length) {
         <p class="vazio">Nenhuma disciplina cadastrada ainda. Comece adicionando uma acima.</p>
       } @else {
@@ -109,6 +114,7 @@ export class DisciplinasPage implements OnInit {
 
   protected readonly disciplinas = signal<Disciplina[]>([]);
   protected readonly carregando = signal(true);
+  protected readonly erroCarregamento = signal(false);
   protected readonly salvando = signal(false);
   protected readonly editandoId = signal<number | null>(null);
   protected readonly filtro = signal('');
@@ -169,11 +175,16 @@ export class DisciplinasPage implements OnInit {
     });
   }
 
-  private carregar(): void {
+  protected carregar(): void {
     this.carregando.set(true);
+    this.erroCarregamento.set(false);
     this.api
       .listar()
       .pipe(finalize(() => this.carregando.set(false)))
-      .subscribe((lista) => this.disciplinas.set(lista));
+      .subscribe({
+        next: (lista) => this.disciplinas.set(lista),
+        // sem isso, uma falha de rede aparecia como "nenhuma disciplina cadastrada"
+        error: () => this.erroCarregamento.set(true),
+      });
   }
 }
