@@ -18,7 +18,7 @@ describe('markdownParaHtml', () => {
 describe('markdownParaTextoPlano', () => {
   it('remove a marcação mantendo o texto', () => {
     expect(markdownParaTextoPlano('## Visão geral\nA **luz** vira _energia_.\n- item `um`')).toBe(
-      'Visão geral A luz vira energia. item um',
+      'Visão geral. A luz vira energia. item um',
     );
   });
 });

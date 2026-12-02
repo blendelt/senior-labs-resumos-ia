@@ -5,6 +5,7 @@ import { Subject, debounceTime, finalize, switchMap } from 'rxjs';
 import { AulaApi, DisciplinaApi, ResumoApi } from '../../core/api/api';
 import { Aula, Direcao, Disciplina, FiltroBusca, Ordenacao, PaginaBusca, ROTULO_ORIGEM } from '../../core/models';
 import { markdownParaTextoPlano } from '../../shared/markdown/markdown.component';
+import { PedacoTexto, destacar, termosDaBusca } from '../../shared/texto/destaque';
 
 const TAMANHO_PAGINA = 10;
 
@@ -19,7 +20,6 @@ export class BuscaPage implements OnInit {
   private readonly aulaApi = inject(AulaApi);
 
   protected readonly rotuloOrigem = ROTULO_ORIGEM;
-  protected readonly textoPlano = markdownParaTextoPlano;
 
   protected readonly texto = signal('');
   protected readonly disciplinaId = signal<number | null>(null);
@@ -40,7 +40,14 @@ export class BuscaPage implements OnInit {
     return r ? Math.max(1, Math.ceil(r.total / r.tamanhoPagina)) : 1;
   });
 
+  private readonly termos = computed(() => termosDaBusca(this.texto()));
+
   private readonly gatilho = new Subject<FiltroBusca>();
+
+  /** Trecho do resultado em texto corrido, com as palavras buscadas marcadas. */
+  protected trechoDestacado(trecho: string): PedacoTexto[] {
+    return destacar(markdownParaTextoPlano(trecho), this.termos());
+  }
 
   ngOnInit(): void {
     this.disciplinaApi.listar().subscribe((d) => this.disciplinas.set(d));

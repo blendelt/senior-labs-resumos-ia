@@ -19,7 +19,9 @@ export function markdownParaTextoPlano(texto: string | null | undefined): string
     return '';
   }
   return texto
-    .replace(/^\s{0,3}#{1,6}\s+/gm, '') // títulos
+    .replace(/^\s{0,3}#{1,6}\s+(.*?)\s*$/gm, (_, titulo: string) =>
+      /[.!?:]$/.test(titulo) ? titulo : `${titulo}.`,
+    ) // títulos: o ponto evita que o título grude na frase seguinte
     .replace(/^\s*>\s?/gm, '') // citações
     .replace(/^\s*([-*+]|\d+[.)])\s+/gm, '') // marcadores de lista
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1') // links e imagens

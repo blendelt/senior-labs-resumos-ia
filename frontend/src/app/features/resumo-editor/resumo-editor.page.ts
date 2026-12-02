@@ -70,6 +70,7 @@ export class ResumoEditorPage implements OnInit {
   // estado do assistente de IA
   protected readonly modo = signal<ModoAssistente>('arquivo');
   protected readonly extraindo = signal(false);
+  protected readonly arrastando = signal(false);
   protected readonly extracao = signal<Extracao | null>(null);
   protected readonly erroArquivo = signal<string | null>(null);
   protected readonly gerando = signal(false);
@@ -142,7 +143,23 @@ export class ResumoEditorPage implements OnInit {
 
   protected aoSelecionarArquivo(evento: Event): void {
     const campo = evento.target as HTMLInputElement;
-    const arquivo = campo.files?.[0];
+    this.processarArquivo(campo.files?.[0], () => (campo.value = ''));
+  }
+
+  protected aoArrastarArquivo(evento: DragEvent): void {
+    evento.preventDefault(); // sem isso o navegador abre o arquivo em vez de soltar na área
+    this.arrastando.set(!this.ocupado());
+  }
+
+  protected aoSoltarArquivo(evento: DragEvent): void {
+    evento.preventDefault();
+    this.arrastando.set(false);
+    if (!this.ocupado()) {
+      this.processarArquivo(evento.dataTransfer?.files?.[0], () => undefined);
+    }
+  }
+
+  private processarArquivo(arquivo: File | undefined, limparCampo: () => void): void {
     this.extracao.set(null);
     this.erroArquivo.set(null);
     if (!arquivo) {
@@ -151,7 +168,7 @@ export class ResumoEditorPage implements OnInit {
     const erro = validarArquivo(arquivo);
     if (erro) {
       this.erroArquivo.set(erro);
-      campo.value = '';
+      limparCampo();
       return;
     }
     this.extraindo.set(true);
@@ -161,7 +178,7 @@ export class ResumoEditorPage implements OnInit {
       .subscribe({
         next: (resultado) => this.extracao.set(resultado),
         error: (e: unknown) => {
-          campo.value = '';
+          limparCampo();
           if (e instanceof HttpErrorResponse && e.error?.detail) {
             this.erroArquivo.set(e.error.detail);
           }

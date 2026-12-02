@@ -176,7 +176,34 @@ main:focus { outline: none; }
 .campos--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 .campo { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; }
-label, legend { font-weight: 600; font-size: 0.95rem; }
+label, legend, .rotulo-campo { font-weight: 600; font-size: 0.95rem; }
+
+/* Área de upload: o input fica invisível por cima da área inteira, então clique, teclado e leitor de tela
+   continuam funcionando como num input comum; arrastar e soltar é tratado no componente. */
+.soltar-arquivo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1.25rem 1rem;
+  border: 2px dashed var(--cor-borda);
+  border-radius: 10px;
+  background: var(--cor-fundo);
+  text-align: center;
+  font-weight: 400;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.soltar-arquivo:hover,
+.soltar-arquivo--ativo { border-color: var(--cor-primaria); background: #eef1fd; }
+.soltar-arquivo:focus-within { outline: 3px solid var(--cor-foco); outline-offset: 2px; }
+.soltar-arquivo--desativado { opacity: 0.6; cursor: not-allowed; }
+.soltar-arquivo__input { position: absolute; inset: 0; opacity: 0; cursor: inherit; }
+.soltar-arquivo__icone { font-size: 1.6rem; }
+.soltar-arquivo__titulo { font-weight: 600; }
+.soltar-arquivo__titulo u { color: var(--cor-primaria); }
+.soltar-arquivo__dica { font-size: 0.85rem; color: var(--cor-texto-suave); }
 
 input[type='text'],
 input[type='search'],
@@ -285,7 +312,7 @@ fieldset { border: 1px solid var(--cor-borda); border-radius: var(--raio); paddi
 /* ---------- Resumo ---------- */
 .cabecalho-resumo { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: flex-start; }
 .cabecalho-resumo h1 { margin-top: 0.25rem; }
-.conteudo-resumo { display: block; margin-top: 1rem; font-size: 1.02rem; }
+.conteudo-resumo { display: block; margin-top: 1rem; font-size: 1.02rem; max-width: 75ch; }
 
 /* ---------- Markdown renderizado ---------- */
 .markdown { line-height: 1.6; overflow-wrap: anywhere; }
@@ -333,6 +360,7 @@ textarea[hidden] { display: none; }
 @keyframes girar { to { transform: rotate(360deg); } }
 
 .trecho { color: var(--cor-texto); }
+.trecho mark { background: #fff1b8; color: inherit; border-radius: 3px; padding: 0 0.1em; }
 .paginacao { display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 1.25rem; }
 
 /* ---------- Toasts ---------- */

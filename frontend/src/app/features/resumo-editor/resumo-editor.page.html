@@ -52,15 +52,29 @@
 
       @if (modo() === 'arquivo') {
         <div class="campo">
-          <label for="arquivo">Arquivo da aula (PDF, DOCX ou TXT, até 20 MB)</label>
-          <input
-            id="arquivo"
-            type="file"
-            [accept]="extensoesAceitas"
-            (change)="aoSelecionarArquivo($event)"
-            [disabled]="ocupado()"
-            aria-describedby="arquivo-erro"
-          />
+          <span class="rotulo-campo">Arquivo da aula</span>
+          <label
+            for="arquivo"
+            class="soltar-arquivo"
+            [class.soltar-arquivo--ativo]="arrastando()"
+            [class.soltar-arquivo--desativado]="ocupado()"
+            (dragover)="aoArrastarArquivo($event)"
+            (dragleave)="arrastando.set(false)"
+            (drop)="aoSoltarArquivo($event)"
+          >
+            <input
+              id="arquivo"
+              type="file"
+              class="soltar-arquivo__input"
+              [accept]="extensoesAceitas"
+              (change)="aoSelecionarArquivo($event)"
+              [disabled]="ocupado()"
+              aria-describedby="arquivo-erro"
+            />
+            <span class="soltar-arquivo__icone" aria-hidden="true">📄</span>
+            <span class="soltar-arquivo__titulo">Arraste o arquivo aqui ou <u>clique para escolher</u></span>
+            <span class="soltar-arquivo__dica">PDF, DOCX ou TXT, até 20 MB</span>
+          </label>
           @if (erroArquivo()) {
             <small id="arquivo-erro" class="erro-campo" role="alert">{{ erroArquivo() }}</small>
           }
